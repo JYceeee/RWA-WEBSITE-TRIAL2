@@ -5,6 +5,11 @@ npm init -y
 npm i vue
 npm i -D vite @vitejs/plugin-vue
 
+<!--install pinia-->
+npm i pinia
+
+
+
 <!--push to github-->
 git init
 git add .
@@ -12,3 +17,11 @@ git commit -m "first commit"
 git branch -M main
 git remote add origin https://github.com/JYceeee/RWA-WEBSITE-TRIAL2.git
 git push -u origin main
+
+<!--新建并切换到新分支、保存修改、提交、推送到 GitHub-->
+git checkout -b update
+git add .
+git commit -m "修改后的文件提交到新分支"
+git push origin feature-test
+
+<!--Commit changes with a message-->

@@ -509,9 +509,23 @@ a { color: inherit; text-decoration: none }
 }
 .auth-tab.active{ background:#f8fafc; color:var(--text) }
 
-.auth-form{ display:flex; flex-direction:column; gap:10px }
-.auth-label{ font-size:13px; color:#475569 }
-.auth-input{ height: 60px; padding:0 14px; border:1px solid var(--border); border-radius:12px; font-size:15px; outline:none }
+.auth-form{ 
+  display:flex; 
+  flex-direction:column; 
+  gap:10px }
+.auth-label{
+  display:flex; 
+  align-items:center;
+  font-size:13px; 
+  color:#475569 }
+.auth-input{ 
+  height: 60px; 
+  margin: 4px;
+  padding:0 14px; 
+  border:1px solid var(--border); 
+  border-radius:12px; 
+  font-size:15px; 
+  outline:none }
 
 .auth-row{
   display:flex; justify-content:space-between; align-items:center; margin-top:2px;
