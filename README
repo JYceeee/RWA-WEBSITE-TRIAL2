@@ -8,8 +8,6 @@ npm i -D vite @vitejs/plugin-vue
 <!--install pinia-->
 npm i pinia
 
-
-
 <!--push to github-->
 git init
 git add .
@@ -22,6 +20,4 @@ git push -u origin main
 git checkout -b update
 git add .
 git commit -m "修改后的文件提交到新分支"
-git push origin feature-test
-
-<!--Commit changes with a message-->
+git push origin update

@@ -487,12 +487,13 @@ a { color: inherit; text-decoration: none }
 
 .auth-title{
   text-align:center; margin: 0 0 6px;
-  font-weight:800; font-size:22px;
+  font-weight:800; font-size:25px;
   font-family: Tahoma, sans-serif;
 }
 
 .auth-sub{ 
-  text-align:center; 
+  text-align:center;
+  font-size:15px; 
   color:var(--muted); 
   margin:0 0 14px; 
 }
@@ -519,9 +520,9 @@ a { color: inherit; text-decoration: none }
   font-size:13px; 
   color:#475569 }
 .auth-input{ 
-  height: 60px; 
+  height: 60px;
   margin: 4px;
-  padding:0 14px; 
+  padding: 12px 12px; 
   border:1px solid var(--border); 
   border-radius:12px; 
   font-size:15px; 

@@ -1,13 +1,13 @@
 <!-- src/views/LoginView.vue -->
 <template>
   <div class="auth-card">
-    <div class="auth-logo"><img src="/icons/RWA-logo.png" alt="Mortgage RWA" /></div>
+    <div class="auth-logo"><img src="/icons/signup-icon1.png" alt="Mortgage RWA" /></div>
     <h1 class="auth-title">Log in to your account</h1>
     <p class="auth-sub">Welcome back! Please enter your details.</p>
-    <div class="auth-tabs">
+    <!-- <div class="auth-tabs">
       <a href="#" class="auth-tab" @click.prevent="$emit('navigate','signup')">Sign up</a>
       <span class="auth-tab active">Log in</span>
-    </div>
+    </div> -->
     <form class="auth-form" @submit.prevent="$emit('notify','Logged in (demo)')">
       <label for="lemail" class="auth-label">Email</label>
       <input id="lemail" type="email" class="input auth-input" placeholder="Enter your email" required />
