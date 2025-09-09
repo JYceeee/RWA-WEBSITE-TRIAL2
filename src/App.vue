@@ -1,0 +1,70 @@
+<!-- src/App.vue -->
+<template>
+  <div id="app">
+    <!-- Header（接收当前路由作为高亮依据；发出 navigate 事件） -->
+    <AppHeader
+      :route="route"
+      @navigate="go"
+      @search="handleSearch"
+    />
+
+    <SlideNavigator :open="navOpen" @close="navOpen = false" />
+
+    <!-- 视图区域 -->
+    <main v-if="route==='home'">
+      <HomeView @notify="alertMsg" />
+    </main>
+
+    <main v-else-if="route==='projects'" class="container">
+      <ProjectsView />
+    </main>
+
+    <main v-else-if="route==='login'" class="auth-wrap">
+      <LoginView @notify="alertMsg" @navigate="go" />
+    </main>
+
+    <main v-else-if="route==='signup'" class="auth-wrap">
+      <SignupView @notify="alertMsg" @navigate="go" />
+    </main>
+
+    <!-- Footer -->
+    <AppFooter />
+  </div>
+</template>
+
+
+
+<script>
+import AppHeader from './components/AppHeader.vue'
+import AppFooter from './components/AppFooter.vue'
+import HomeView from './views/HomeView.vue'
+import ProjectsView from './views/ProjectsView.vue'
+import LoginView from './views/LoginView.vue'
+import SignupView from './views/SignupView.vue'
+
+export default {
+  name: 'App',
+  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView },
+  data(){
+    return { 
+      route: 'home',
+    }
+  },
+  methods: {
+    go(name){
+      this.route = name
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+
+    alertMsg(msg){ alert(msg) },
+    handleSearch(q){
+      const v = (q || '').toLowerCase().trim()
+      if(!v) return
+      if(v.includes('project')) this.go('projects')
+      else if(v.includes('login')) this.go('login')
+      else if(v.includes('signup') || v.includes('register')) this.go('signup')
+      else alert('No matching page found.')
+    }
+  }
+}
+</script>
