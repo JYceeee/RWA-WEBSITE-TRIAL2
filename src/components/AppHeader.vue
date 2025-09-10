@@ -34,8 +34,9 @@
         <!-- <template v-if="isLoggedIn"> -->
           <button class="btn orange pill" @click="$emit('open-wallet')">
             <img class="btn-icon" src="/icons/login-wallet-icon.png" alt="" />
-          Wallet</button>
-        
+            <a href="#" @click.prevent="navigate('wallet')">Wallet</a>
+          </button>
+
           <button class="btn light pill" @click.prevent="navigate('profile')">
             <img class="btn-icon" src="/icons/user.png" alt="" />
           Profile</button>
@@ -79,6 +80,23 @@ export default {
       if(this.searchOpen && !input.contains(e.target) && !btn.contains(e.target)){
         this.closeSearch()
       }
+    },
+    async connectWallet() {
+      if (typeof window.ethereum !== "undefined") {
+        try {
+          // 请求用户授权
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          this.account = accounts[0];
+          console.log("钱包已连接：", this.account);
+        } catch (error) {
+          console.error("连接失败", error);
+        } 
+      } else {
+        alert("请先安装 MetaMask 插件！");
+      }
+    },
+    shortenAddress(addr) {
+      return addr.slice(0, 6) + "..." + addr.slice(-4);
     }
   },
   mounted(){ document.addEventListener('click', this.onDocClick) },

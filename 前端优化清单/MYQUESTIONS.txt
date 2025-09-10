@@ -9,7 +9,7 @@
 Backend都是啥平台
     1. @xl login&signup - DB?
         - 互动页面已做好（AppHeader/loginview/signupview）
-    2. @xl KCY 
+    2. @xl KYC 
         - 互动页面已做好（profileView）
         - 如何连接
     3.@zzz smartcontract的功能需要
