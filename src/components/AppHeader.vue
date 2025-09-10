@@ -1,6 +1,6 @@
 <!-- src/components/AppHeader.vue -->
 <template>
-  <header class="header">
+  <header class="header"> 
     <div class="container nav">
       <div class="left">
         <a class="brand" href="#" @click.prevent="navigate('home')">
@@ -8,7 +8,6 @@
         </a>
         <nav class="menu" aria-label="Primary">
           <a :class="{active: route==='projects'}" href="#" @click.prevent="navigate('projects')">Projects</a>
-          <a href="#" @click.prevent="noop">Wallet</a>
           <a href="#" @click.prevent="noop">More ▾</a>
         </nav>
       </div>
@@ -30,10 +29,21 @@
             </button>
           </form>
         </div>
-
-        <!-- Auth -->
+      
+      <!-- User Auth Buttons -->
+        <!-- <template v-if="isLoggedIn"> -->
+          <button class="btn orange pill" @click="$emit('open-wallet')">
+            <img class="btn-icon" src="/icons/login-wallet-icon.png" alt="" />
+          Wallet</button>
+        
+          <button class="btn light pill" @click.prevent="navigate('profile')">
+            <img class="btn-icon" src="/icons/user.png" alt="" />
+          Profile</button>
+      <!-- </template>
+      <template v-else>
         <a class="btn ghost" href="#" @click.prevent="navigate('login')">Log in</a>
         <a class="btn orange" href="#" @click.prevent="navigate('signup')">Sign up</a>
+      </template> -->
       </div>
     </div>
   </header>

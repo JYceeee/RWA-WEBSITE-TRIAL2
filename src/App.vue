@@ -27,11 +27,14 @@
       <SignupView @notify="alertMsg" @navigate="go" />
     </main>
 
+    <main v-else-if="route==='profile'" class="container">
+      <ProfileView @navigate="go" @notify="alertMsg" />
+    </main>
+
     <!-- Footer -->
     <AppFooter />
   </div>
 </template>
-
 
 
 <script>
@@ -41,13 +44,15 @@ import HomeView from './views/HomeView.vue'
 import ProjectsView from './views/ProjectsView.vue'
 import LoginView from './views/LoginView.vue'
 import SignupView from './views/SignupView.vue'
+import ProfileView from './views/ProfileView.vue'
 
 export default {
   name: 'App',
-  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView },
+  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView },
   data(){
     return { 
       route: 'home',
+      user: null
     }
   },
   methods: {
