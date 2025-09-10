@@ -1,0 +1,25 @@
+新页签
+    Search - Header
+    
+    Wallet 钱包管理 -Header
+
+    MyAssetsView - Header
+        - 资产总览
+        - 交易历史
+        - 持有的代币
+        - 提现记录
+    
+    SettingsView - Header
+        - 通知设置
+        - 隐私设置
+        - 语言偏好
+        - 连接的应用
+
+新功能
+    ProfileView  - Header
+        - 个人资料
+        - KYC 验证
+            - 除了Email验证，要不要增添sms/Authenticator App等验证方式 （页面增加手机号等）
+        - 安全设置
+    
+

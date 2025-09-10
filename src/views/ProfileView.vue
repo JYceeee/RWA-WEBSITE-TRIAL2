@@ -11,10 +11,6 @@
         <span class="crumb-current">Profile</span>
       </nav>
 
-      <div class="actions">
-        <button class="btn light small" type="button" @click="onCancel">Cancel</button>
-        <button class="btn orange small" type="button" @click="onSave">Save</button>
-      </div>
     </header>
 
     <!-- 标题块 -->
