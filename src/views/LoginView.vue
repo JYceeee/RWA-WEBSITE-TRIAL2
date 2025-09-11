@@ -1,4 +1,3 @@
-<!-- src/views/LoginView.vue -->
 <template>
   <div class="auth-card">
     <div class="auth-logo"><img src="/icons/signup-icon1.png" alt="Mortgage RWA" /></div>

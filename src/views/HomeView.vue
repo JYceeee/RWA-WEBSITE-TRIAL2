@@ -1,4 +1,3 @@
-<!-- src/views/HomeView.vue -->
 <template>
   <section class="container hero">
     <div class="grid">
@@ -77,8 +76,8 @@
       <div class="wallet-copy">
         <span class="badge">New</span>
         <h2 class="wallet-title">Mortgage RWA Wallet</h2>
-        <p class="wallet-sub">一站式管理你的 RWA 资产：<strong>收款</strong>、<strong>转账</strong>、<strong>兑换</strong>、<strong>买入</strong>都在一个安全的钱包中完成。</p>
-        <ul class="wallet-feats"><li>非托管，自持私钥</li><li>每日收益明细与通知</li><li>法币通道（合规可用地区）</li><li>多链支持（EVM 优先）</li></ul>
+        <p class="wallet-sub">Manage your RWA assets in one place:<strong>Receiving Payment</strong>、<strong>Transfering</strong>、<strong>Exchanging</strong>、<strong>Buying</strong>in one safe wallet</p>
+        <ul class="wallet-feats"><li>Non-custodial, self-held private keys</li><li>Daily income details and notifications</li><li>Fiat channels (compliant available regions)</li><li>Multi-chain support (EVM first)</li></ul>
         <div class="store-row">
           <a class="store-btn ios" href="#"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M16.365 1.43c.03 1.09-.4 1.9-1.01 2.63-.68.83-1.83 1.47-2.96 1.38-.13-1.04.35-2 .95-2.66.74-.83 1.99-1.46 3.02-1.35zM20.77 17.38c-.53 1.23-.8 1.77-1.5 2.86-1 1.53-2.41 3.43-4.17 3.45-1.56.02-1.97-1.01-4.1-1.01-2.13 0-2.59 1-4.14 1.03-1.77.03-3.13-1.65-4.14-3.17C.7 18.15-.52 14.34.9 11.5c1.01-2.01 2.82-3.29 4.96-3.32 1.54-.03 2.99 1.04 4.1 1.04 1.1 0 2.9-1.28 4.89-1.09.83.04 3.17.34 4.67 2.56-3.99 2.23-3.35 8.09 1.25 9.69z" fill="currentColor"/></svg><span>App Store</span></a>
           <a class="store-btn and" href="#"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3.6 1.8l12.3 9-12.3 9c-.37-.21-.6-.6-.6-1.07V2.87c0-.47.23-.86.6-1.07zm13.78 9L18 9.34 6.36 1.8l10.02 11zm0 0L6.36 22.2 18 14.66l-.62-.82zM19.1 13.88l2.9-1.88-2.9-1.88c-.2-.13-.46-.07-.6.13l-1.2 1.75 1.2 1.75c.14.2.4.26.6.13z" fill="currentColor"/></svg><span>Google Play</span></a>

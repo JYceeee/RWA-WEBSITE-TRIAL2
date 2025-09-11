@@ -1,16 +1,11 @@
 <!-- src/App.vue -->
 <template>
   <div id="app">
-    <!-- Header（接收当前路由作为高亮依据；发出 navigate 事件） -->
     <AppHeader
       :route="route"
       @navigate="go"
       @search="handleSearch"
     />
-
-    <SlideNavigator :open="navOpen" @close="navOpen = false" />
-
-    <!-- 视图区域 -->
     <main v-if="route==='home'">
       <HomeView @notify="alertMsg" />
     </main>
@@ -29,7 +24,9 @@
     <main v-else-if="route==='wallet'" class="container">
       <WalletView @navigate="go" @notify="alertMsg" />
     </main>
-    <!-- Footer -->
+    <main v-else-if="route==='newwallet'" class="container">
+      <WalletViewUpdate @navigate="go" @notify="alertMsg" />
+    </main>
     <AppFooter />
   </div>
 </template>
@@ -37,17 +34,18 @@
 
 <script>
 import AppHeader from './components/AppHeader.vue'
-import AppFooter from './components/AppFooter.vue'
 import HomeView from './views/HomeView.vue'
 import ProjectsView from './views/ProjectsView.vue'
 import LoginView from './views/LoginView.vue'
 import SignupView from './views/SignupView.vue'
 import ProfileView from './views/ProfileView.vue'
 import WalletView from './views/WalletView.vue'
+import AppFooter from './components/AppFooter.vue'
+import WalletViewUpdate from './views/WalletViewUpdate.vue'
 
 export default {
   name: 'App',
-  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView, WalletView },
+  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView, WalletView, WalletViewUpdate },
   data(){
     return { 
       route: 'home',

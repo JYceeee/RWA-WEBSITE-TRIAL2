@@ -67,7 +67,7 @@
 
     <!-- 资产列表 -->
     <ul class="asset-list">
-
+      
       <!-- 自定义：贷款本金 PWL-P -->
       <li class="asset-row">
         <div class="left">
@@ -97,6 +97,10 @@
           <div class="qty muted">无兑换率</div>
         </div>
       </li>
+        <!-- 如果当前链没配置或余额都为0，你也可以给个提示 -->
+        <p v-if="tokenBalances.length === 0" class="import-tip">
+          未检测到已配置的贷款代币。请确认网络与合约地址。
+        </p>
     </ul>
 
   </section>
@@ -141,23 +145,23 @@ async function connect() {
   }
 }
 
-// /** 本地持久化：可选 */
-// function persist(addr) {
-//   try {
-//     if (!addr) localStorage.removeItem('rwa_account');
-//     else localStorage.setItem('rwa_account', addr);
-//   } catch {}
-// }
+/** 本地持久化：可选 */
+function persist(addr) {
+  try {
+    if (!addr) localStorage.removeItem('rwa_account');
+    else localStorage.setItem('rwa_account', addr);
+  } catch {}
+}
 
-// /** 恢复会话：可选 */
-// async function restore() {
-//   const saved = localStorage.getItem('rwa_account');
-//   if (saved) {
-//     account.value = saved;
-//     const { ethereum } = window;
-//     if (ethereum) chainId.value = await ethereum.request({ method: 'eth_chainId' });
-//   }
-// }
+/** 恢复会话：可选 */
+async function restore() {
+  const saved = localStorage.getItem('rwa_account');
+  if (saved) {
+    account.value = saved;
+    const { ethereum } = window;
+    if (ethereum) chainId.value = await ethereum.request({ method: 'eth_chainId' });
+  }
+}
 
 /** 读取余额（Wei） */
 async function loadBalance() {
@@ -177,30 +181,64 @@ async function loadBalance() {
 }
 
 /** （可选）获取 ETH/USD 价格，仅当在以太坊主网时显示 */
-// async function loadUsdPriceIfMainnet() {
-//   // 以太坊主网 chainId === '0x1'
-//   if (chainId.value !== '0x1') {
-//     usdPrice.value = null;
-//     return;
-//   }
-//   try {
-//     const res = await fetch(
-//       'https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd'
-//     );
-//     const data = await res.json();
-//     usdPrice.value = data?.ethereum?.usd ?? null;
-//   } catch (e) {
-//     console.warn('获取价格失败：', e);
-//     usdPrice.value = null;
-//   }
-// }
+async function loadUsdPriceIfMainnet() {
+  // 以太坊主网 chainId === '0x1'
+  if (chainId.value !== '0x1') {
+    usdPrice.value = null;
+    return;
+  }
+  try {
+    const res = await fetch(
+      'https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd'
+    );
+    const data = await res.json();
+    usdPrice.value = data?.ethereum?.usd ?? null;
+  } catch (e) {
+    console.warn('获取价格失败：', e);
+    usdPrice.value = null;
+  }
+}
 
-/** 统一刷新：余额 + （可选）价格 */
+/** 统一刷新：余额  */
 async function refreshAll() {
   await loadBalance();
   await loadUsdPriceIfMainnet();
+  await loadTokenBalances(); // 新增：加载代币余额
   startPolling();
 }
+
+async function loadTokenBalances() {
+  tokenBalances.value = [];
+  if (!account.value || !chainId.value) return;
+
+  const list = TOKEN_MAP[chainId.value] || [];
+  if (!list.length) return; // 当前链没配置代币
+
+  const user = account.value;
+  const out = [];
+
+  for (const t of list) {
+    try {
+      const raw = await fetchErc20Balance(t.address, user);
+      const formatted = formatUnits(raw, t.decimals);
+      out.push({
+        ...t,
+        raw,
+        formatted
+      });
+    } catch (e) {
+      console.warn(`读取 ${t.name} 失败:`, e);
+      out.push({
+        ...t,
+        raw: 0n,
+        formatted: '0.0000'
+      });
+    }
+  }
+
+  tokenBalances.value = out;
+}
+
 
 /** 监听器 */
 function attachListeners() {
@@ -257,7 +295,7 @@ onBeforeUnmount(() => {
   detachListeners();
 });
 
-/** 工具：短地址展示 */
+/** 工具：地址展示 */
 const fullAddress = computed(() => account.value || '');
 //   account.value ? `${account.value.slice(0, 6)}...${account.value.slice(-4)}` : ''
 // );
@@ -320,6 +358,72 @@ const ethFiatText = computed(() => {
   return `${audLike.toLocaleString(undefined, { maximumFractionDigits: 5 })} aud`;
 });
 
+// === 你的 ERC-20 代币清单（按网络分组，可先只做主网） ===
+const TOKEN_MAP = {
+  '0x1': [ // Ethereum Mainnet
+    {
+      key: 'PWL-P',
+      name: 'Loan Principal',
+      address: '0xYOUR_PWL_P_ADDRESS', // TODO: 填真实合约
+      decimals: 18,                     // TODO: 若不同请改
+      symbol: 'PWL-P'
+    },
+    {
+      key: 'PWL-I',
+      name: 'Loan Interest',
+      address: '0xYOUR_PWL_I_ADDRESS', // TODO: 填真实合约
+      decimals: 18,
+      symbol: 'PWL-I'
+    }
+  ]
+};
+
+// 读取到的代币余额（人类可读字符串）
+const tokenBalances = ref([]); // [{key,name,symbol,raw,formatted,address},...]
+
+// --- ERC-20 balanceOf 原生编码（不引入外部库） ---
+function encodeBalanceOfData(userAddr) {
+  // keccak256("balanceOf(address)") 前4字节：0x70a08231
+  const selector = '0x70a08231';
+  const addr = userAddr.toLowerCase().replace(/^0x/, '').padStart(64, '0'); // 32字节填充
+  return selector + addr;
+}
+
+function hexToBigInt(hex) {
+  if (!hex || hex === '0x') return 0n;
+  return BigInt(hex);
+}
+
+function formatUnits(valueBigInt, decimals) {
+  const negative = valueBigInt < 0n;
+  let val = negative ? -valueBigInt : valueBigInt;
+  const base = BigInt(10) ** BigInt(decimals);
+  const whole = val / base;
+  const frac = val % base;
+  // 显示 4 位小数（可按需调整）
+  const fracStr = (frac + '').padStart(decimals, '0').slice(0, 4);
+  return `${negative ? '-' : ''}${whole}.${fracStr}`;
+}
+
+// 单枚代币余额
+async function fetchErc20Balance(tokenAddress, userAddr) {
+  const { ethereum } = window;
+  const data = encodeBalanceOfData(userAddr);
+  const result = await ethereum.request({
+    method: 'eth_call',
+    params: [
+      {
+        to: tokenAddress,
+        data
+      },
+      'latest'
+    ]
+  });
+  return hexToBigInt(result);
+}
+
+// 如果想动态获取 decimals/symbol，可再写 eth_call 调用 0x313ce567 (decimals) / 0x95d89b41 (symbol)
+
 /** 取消连接（软断开） */
 function disconnect() {
   account.value = null;
@@ -331,7 +435,6 @@ function disconnect() {
   stopPolling();
   detachListeners();
 }
-
 
 </script>
 
