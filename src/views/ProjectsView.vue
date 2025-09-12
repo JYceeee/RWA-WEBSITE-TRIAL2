@@ -1,4 +1,3 @@
-<!-- src/views/ProjectsView.vue -->
 <template>
   <div>
     <h1 class="headline">Property Loans</h1>

@@ -139,7 +139,7 @@
           {{ loadingTokens ? 'Refreshing…' : 'Refresh' }}
         </button>
         <div class="mm-tip">
-          Tip: 在 <code>TOKENS_BY_CHAIN</code> 配置 PWL-P 的合约地址即可显示余额。
+          Tip: 在 <code>TOKENS_BY_CHAIN</code> 配置 <b>PWL-P / PWL-I</b> 的合约地址即可显示余额。
         </div>
       </div>
     </section>
@@ -153,18 +153,29 @@
 <script setup>
 import { onMounted, onBeforeUnmount, reactive, ref, computed } from 'vue'
 import { ethers } from 'ethers'
-// import { useRouter } from 'vue-router'
-// const router = useRouter()
-// const goPortfolio = () => router.push('/portfolio')
+import { useWallet } from '/src/composables/useWallet'
+
+const {
+  connected, address, fullAddress,
+  chainId, networkLabel, nativeSymbol,
+  nativeBalanceDisplay, nativeToAudDisplay, bigAudDisplay,
+  tokens, warning, error, loadingTokens,
+  activeTab, connect, disconnect, refreshTokens, copyAddress
+} = useWallet()
+
 
 /** 白名单：把 PWL-P 主网地址填进来 */
 const TOKENS_BY_CHAIN = {
   1: [
-    { address: '0xYourPwlPTokenAddress', label: 'PWL-P' },
-    { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', label: 'USDC' },
-    { address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', label: 'DAI' },
+    { address: '0xYOUR_PWLP_MAINNET', label: 'PWL-P' }, // ← 填主网 PWL-P 地址
+    { address: '0xYOUR_PWLI_MAINNET', label: 'PWL-I' }, // ← 填主网 PWL-I 地址
+    // { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', label: 'USDC' },
+    // { address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', label: 'DAI' },
   ],
-  11155111: [],
+  11155111: [
+    { address: '0xYOUR_PWLP_SEPOLIA', label: 'PWL-P' },
+    { address: '0xYOUR_PWLI_SEPOLIA', label: 'PWL-I' },
+  ],
 }
 
 const ERC20_ABI = [
@@ -174,63 +185,11 @@ const ERC20_ABI = [
   'function name() view returns (string)',
 ]
 
-const connected = ref(false)
-const address = ref('')
-const chainId = ref(null)
-const networkLabel = ref('')
-const nativeSymbol = ref('ETH')
-const nativeBalance = ref(0n)
-const audPrice = ref(null)
-const tokens = reactive([])
-const warning = ref('')
-const error = ref('')
-const loadingTokens = ref(false)
-const activeTab = ref('tokens')
-
 let provider = null
 let signer = null
 let blockListenerAttached = false
 let blockHandler = null
 
-const fullAddress = computed(() => address.value || '')
-const nativeBalanceDisplay = computed(() => {
-  try { return provider ? ethers.formatEther(nativeBalance.value) : '0' }
-  catch { return '0' }
-})
-const nativeToAudDisplay = computed(() => {
-  if (!audPrice.value) return '0'
-  const eth = Number(ethers.formatEther(nativeBalance.value))
-  const aud = eth * audPrice.value
-  return aud.toLocaleString(undefined, { maximumFractionDigits: 2 })
-})
-const bigAudDisplay = computed(() => `A$${(nativeToAudDisplay.value || '0')} AUD`)
-
-async function connect() {
-  error.value = ''; warning.value = ''
-  try {
-    if (!window.ethereum) { warning.value = 'MetaMask not detected.'; return }
-    provider = new ethers.BrowserProvider(window.ethereum, 'any')
-    const accounts = await provider.send('eth_requestAccounts', [])
-    signer = await provider.getSigner()
-    address.value = accounts[0]
-    connected.value = true
-    await refreshNetwork()
-    await refreshNative()
-    await refreshTokens()
-    attachEventListeners()
-  } catch (e) { error.value = normalizeErr(e) }
-}
-function disconnect() {
-  connected.value = false
-  address.value = ''
-  chainId.value = null
-  networkLabel.value = ''
-  nativeSymbol.value = 'ETH'
-  nativeBalance.value = 0n
-  audPrice.value = null
-  tokens.splice(0)
-  detachEventListeners()
-}
 async function refreshAll() {
   if (!connected.value) return
   await refreshNetwork()
@@ -249,26 +208,7 @@ async function refreshNetwork() {
   fetchAudPriceSafely()
 }
 async function refreshNative() { nativeBalance.value = await provider.getBalance(address.value) }
-async function refreshTokens() {
-  loadingTokens.value = true
-  tokens.splice(0)
-  try {
-    const list = TOKENS_BY_CHAIN[chainId.value] || []
-    for (const item of list) {
-      if (!ethers.isAddress(item.address)) continue
-      const c = new ethers.Contract(item.address, ERC20_ABI, provider)
-      const [raw, decimals, symbol, name] = await Promise.all([
-        c.balanceOf(address.value),
-        c.decimals(),
-        safeString(() => c.symbol(), item.label || 'TKN'),
-        safeString(() => c.name(), item.label || 'Token'),
-      ])
-      const display = formatUnitsSafe(raw, decimals)
-      tokens.push({ address: item.address, symbol: symbol || item.label || 'TKN', name: name || item.label || 'Token', decimals, displayBalance: display })
-    }
-  } catch (e) { error.value = normalizeErr(e) }
-  finally { loadingTokens.value = false }
-}
+
 function attachEventListeners() {
   if (!window.ethereum) return
   window.ethereum.on('accountsChanged', handleAccountsChanged)
@@ -279,6 +219,7 @@ function attachEventListeners() {
     blockListenerAttached = true
   }
 }
+
 function detachEventListeners() {
   if (window.ethereum) {
     window.ethereum.removeListener('accountsChanged', handleAccountsChanged)
@@ -290,18 +231,22 @@ function detachEventListeners() {
     blockHandler = null
   }
 }
+
 async function handleAccountsChanged(accs) { if (!accs || accs.length === 0) disconnect(); else { address.value = accs[0]; await refreshAll() } }
+
 async function handleChainChanged() { await refreshAll() }
 
 function formatUnitsSafe(raw, decimals) { try { return Number(ethers.formatUnits(raw, decimals)).toLocaleString(undefined, { maximumFractionDigits: 6 }) } catch { return '0' } }
+
 function safeString(fn, fb) { return fn().catch(() => fb) }
+
 function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s }
+
 function normalizeErr(e) {
   const msg = (e && (e.reason || e.message)) ? (e.reason || e.message) : String(e)
   if (msg.toLowerCase().includes('user rejected')) return 'User rejected the request.'
   return msg
 }
-function copyAddress() { if (address.value) navigator.clipboard.writeText(address.value) }
 
 async function fetchAudPriceSafely() {
   try {
@@ -353,7 +298,7 @@ onBeforeUnmount(() => { detachEventListeners() })
 .mm-account-title{font-weight:600;}
 .mm-account-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
 .mm-addr{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.mm-link{color:var(--blue);text-decoration:none;cursor:pointer;}
+.mm-link{color:var(--blue);text-decoration:none;cursor:pointer;} /**change the style of this button**/
 .mm-link:hover{color:var(--blue-ink);text-decoration:underline;}
 .mm-status{display:flex;align-items:center;gap:10px;}
 .mm-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;}

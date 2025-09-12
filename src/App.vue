@@ -6,6 +6,7 @@
       @navigate="go"
       @search="handleSearch"
     />
+    <router-view />  
     <main v-if="route==='home'">
       <HomeView @notify="alertMsg" />
     </main>
@@ -14,6 +15,9 @@
     </main>
     <main v-else-if="route==='portfolio'" class="container">
       <PortfolioView />
+    </main>
+    <main v-else-if="route==='kycService'" class="container">
+      <kycService  @navigate="go" />
     </main>
     <main v-else-if="route==='login'" class="auth-wrap">
       <LoginView @notify="alertMsg" @navigate="go" />
@@ -41,11 +45,12 @@ import LoginView from './views/LoginView.vue'
 import SignupView from './views/SignupView.vue'
 import ProfileView from './views/ProfileView.vue'
 import WalletView from './views/WalletView.vue'
+import kycService from './components/kycService.vue'
 import AppFooter from './components/AppFooter.vue'
 
 export default {
   name: 'App',
-  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView, WalletView, PortfolioView},
+  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView, WalletView, PortfolioView, kycService },
   data(){
     return { 
       route: 'home',

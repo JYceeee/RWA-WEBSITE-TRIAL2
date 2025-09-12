@@ -32,8 +32,9 @@
           </button>
 
         <div v-show="accGroupOpen" class="pf-acc-item">
-            <div class="pf-avatar"></div>
-            <div class="pf-addr">0x6cA5b...1C61</div>
+            <div class="pf-addr" :title="fullAddress">
+              {{ shortAddress || '—' }}
+            </div>
           </div>
         </div>
       </aside>
@@ -41,11 +42,18 @@
       <!-- 主区域 -->
       <main class="pf-main">
         <div class="pf-hero">
-          <div class="pf-balance">
+          <!-- <div class="pf-balance">
             $0.00
             <button class="pf-eye" title="toggle visibility">👁️</button>
+          </div> -->
+          <!-- <div class="pf-change">$0.00 (0.00%)</div> -->
+          <div class="pf-balance">
+            <!-- 原生币余额（链上） -->
+            {{ nativeBalanceDisplay }} {{ nativeSymbol }}
+            <button class="pf-eye" title="toggle visibility">👁️</button>
           </div>
-          <div class="pf-change">$0.00 (0.00%)</div>
+          <!-- 如果坚持“只来自 MetaMask”，这行涨跌和法币可移除 -->
+          <div class="pf-change" style="display:none"></div>
         </div>
 
         <!-- Tabs -->
@@ -101,6 +109,8 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useWallet } from '/src/composables/useWallet'
+
 const actions = [
   { icon: '🛒', text: 'Buy' },
   { icon: '🔁', text: 'Swap' },
@@ -112,6 +122,7 @@ const actions = [
 const tabs = ['Tokens', 'NFTs', 'DeFi', 'Transactions', 'Spending Caps']
 const activeTab = ref('Tokens')
 const accGroupOpen = ref(true)
+const { fullAddress, shortAddress, connected } = useWallet()
 </script>
 
 <style scoped>
