@@ -44,14 +44,14 @@
         <span class="mm-action-icon">⛓</span>
         <span class="mm-action-text">Bridge</span>
       </button>
-      <button class="mm-action">
+      <!-- <button class="mm-action">
         <span class="mm-action-icon">↑</span>
         <span class="mm-action-text">Send</span>
       </button>
       <button class="mm-action">
         <span class="mm-action-icon">↓</span>
         <span class="mm-action-text">Receive</span>
-      </button>
+      </button> -->
     </section>
 
     <!-- 信息条：网络 / 原生余额 -->

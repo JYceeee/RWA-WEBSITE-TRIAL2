@@ -2,12 +2,12 @@
   <header class="header"> 
     <div class="container nav">
       <div class="left">
-        <a class="brand" href="#" @click.prevent="navigate('home')">
+        <a class="brand" href="#" @click.prevent="go('/')">
           <img src="/icons/RWA-logo.png" alt="Mortgage RWA" class="brand-logo" />
         </a>
         <nav class="menu" aria-label="Primary">
-          <a :class="{active: route==='projects'}" href="#" @click.prevent="navigate('projects')">Projects</a>
-          <a :class="{active: route==='portfolio'}" href="#" @click.prevent="navigate('portfolio')">Portfolio</a>
+          <a href="#" @click.prevent="go('/projects')">Projects</a>
+          <a href="#" @click.prevent="go('/portfolio')">Portfolio</a>
           <a href="#" @click.prevent="noop">More ▾</a>
         </nav>
       </div>
@@ -32,16 +32,16 @@
       
       <!-- User Auth Buttons -->
         <!-- <template v-if="isLoggedIn"> -->
-          <button class="btn orange pill" @click="$emit('open-wallet')">
+          <button class="btn orange pill" @click.prevent="go('/wallet')">
             <img class="btn-icon" src="/icons/login-wallet-icon.png" alt="" />
-            <a href="#" @click.prevent="navigate('wallet')">Wallet</a>
+            <span>Wallet</span>
           </button>
 
-          <button class="btn light pill" @click.prevent="navigate('profile')">
+          <button class="btn light pill" @click.prevent="go('/profile')">
             <img class="btn-icon" src="/icons/user.png" alt="" />
           Profile</button>
-      <!-- </template>
-      <template v-else>
+      <!-- </template> -->
+      <!-- <template v-else>
         <a class="btn ghost" href="#" @click.prevent="navigate('login')">Log in</a>
         <a class="btn orange" href="#" @click.prevent="navigate('signup')">Sign up</a>
       </template> -->
@@ -53,15 +53,13 @@
 <script>
 export default {
   name: 'AppHeader',
-  props: {
-    route: { type: String, required: true }
-  },
+  props: {},
   data(){
     return { searchOpen: false, searchText: '' }
   },
   methods: {
     noop(){},
-    navigate(name){ this.$emit('navigate', name); this.closeSearch(); },
+    go(path){ this.$router.push(path); this.closeSearch(); },
     toggleSearch(){
       this.searchOpen = !this.searchOpen
       this.$nextTick(()=>{ if(this.searchOpen && this.$refs.searchInput) this.$refs.searchInput.focus() })

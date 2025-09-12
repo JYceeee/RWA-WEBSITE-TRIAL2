@@ -52,8 +52,8 @@
             {{ nativeBalanceDisplay }} {{ nativeSymbol }}
             <button class="pf-eye" title="toggle visibility">👁️</button>
           </div>
-          <!-- 如果坚持“只来自 MetaMask”，这行涨跌和法币可移除 -->
-          <div class="pf-change" style="display:none"></div>
+          <!-- 如果坚持“只来自 MetaMask”，这行涨跌和法币可移除
+          <div class="pf-change" style="display:none"></div> -->
         </div>
 
         <!-- Tabs -->
@@ -112,12 +112,13 @@ import { ref } from 'vue'
 import { useWallet } from '/src/composables/useWallet'
 
 const actions = [
-  { icon: '🛒', text: 'Buy' },
-  { icon: '🔁', text: 'Swap' },
-  { icon: '🌉', text: 'Bridge' },
-  { icon: '📤', text: 'Send' },
-  { icon: '➖', text: 'Sell' },
-  { icon: '🌿', text: 'Stake' },
+  // { icon: '#', text: '###' },
+  { text: 'Buy' },
+  { text: 'Swap' },
+  { text: 'Bridge' },
+  { text: 'Send' },
+  { text: 'Sell' },
+  { text: 'Stake' },
 ]
 const tabs = ['Tokens', 'NFTs', 'DeFi', 'Transactions', 'Spending Caps']
 const activeTab = ref('Tokens')

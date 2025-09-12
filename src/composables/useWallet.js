@@ -28,8 +28,6 @@ const TOKENS_BY_CHAIN = {
   1: [
     { address: '0x7b21325dcB87A8167A7eFF504ec876C0F520dc17', label: 'PWL-P' },
     { address: '#', label: 'PWL-I' },
-    // { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', label: 'USDC' },
-    // { address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', label: 'DAI' },
   ],
   11155111: [
     { address: '0xYOUR_PWLP_SEPOLIA', label: 'PWL-P' },

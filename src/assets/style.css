@@ -34,6 +34,7 @@ a { color: inherit; text-decoration: none }
 .header {
   position: sticky; 
   top: 0;
+  /* height:80px; */
   background: rgba(255,255,255,0.85);
   backdrop-filter: saturate(180%) blur(8px);
   border-bottom: 1px solid var(--border);
@@ -443,17 +444,18 @@ a { color: inherit; text-decoration: none }
 }
 
 .btn.small {
-  align-self: flex-end;
   padding: 6px 12px;
   font-size: 13px;
   border-radius: 8px;
-  background: #f97316;
-  color: #fff;
   text-decoration: none;
 }
 
-.btn.small:hover {
-  background: #ea580c;
+/* 卡片内按钮右对齐容器 */
+.loan-actions{
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  margin-top: 4px;
 }
 
 /* --- Auth pages --- */
