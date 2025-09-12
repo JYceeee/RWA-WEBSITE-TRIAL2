@@ -12,6 +12,9 @@
     <main v-else-if="route==='projects'" class="container">
       <ProjectsView />
     </main>
+    <main v-else-if="route==='portfolio'" class="container">
+      <PortfolioView />
+    </main>
     <main v-else-if="route==='login'" class="auth-wrap">
       <LoginView @notify="alertMsg" @navigate="go" />
     </main>
@@ -24,9 +27,6 @@
     <main v-else-if="route==='wallet'" class="container">
       <WalletView @navigate="go" @notify="alertMsg" />
     </main>
-    <main v-else-if="route==='newwallet'" class="container">
-      <WalletViewUpdate @navigate="go" @notify="alertMsg" />
-    </main>
     <AppFooter />
   </div>
 </template>
@@ -36,16 +36,16 @@
 import AppHeader from './components/AppHeader.vue'
 import HomeView from './views/HomeView.vue'
 import ProjectsView from './views/ProjectsView.vue'
+import PortfolioView from './views/PortfolioView.vue'
 import LoginView from './views/LoginView.vue'
 import SignupView from './views/SignupView.vue'
 import ProfileView from './views/ProfileView.vue'
 import WalletView from './views/WalletView.vue'
 import AppFooter from './components/AppFooter.vue'
-import WalletViewUpdate from './views/WalletViewUpdate.vue'
 
 export default {
   name: 'App',
-  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView, WalletView, WalletViewUpdate },
+  components: { AppHeader, AppFooter, HomeView, ProjectsView, LoginView, SignupView, ProfileView, WalletView, PortfolioView},
   data(){
     return { 
       route: 'home',

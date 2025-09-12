@@ -21,5 +21,10 @@
         - KYC 验证
             - 除了Email验证，要不要增添sms/Authenticator App等验证方式 （页面增加手机号等）
         - 安全设置
-    
+    WalletView  - Header
+        连接 / 断开 MetaMask
+        实时显示：钱包地址（可复制）、网络/链、原生币余额（ETH 等）与≈AUD价格
+        自动侦听 accountsChanged、chainChanged、新出块 block 实时刷新
+        扫描并显示你配置的 ERC-20 代币余额（示例含 PWL-P 占位、USDC、DAI；可自行增删）
+        失败重试与错误提示 
 

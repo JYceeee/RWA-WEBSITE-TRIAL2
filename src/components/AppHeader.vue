@@ -1,4 +1,3 @@
-<!-- src/components/AppHeader.vue -->
 <template>
   <header class="header"> 
     <div class="container nav">
@@ -8,6 +7,7 @@
         </a>
         <nav class="menu" aria-label="Primary">
           <a :class="{active: route==='projects'}" href="#" @click.prevent="navigate('projects')">Projects</a>
+          <a :class="{active: route==='portfolio'}" href="#" @click.prevent="navigate('portfolio')">Portfolio</a>
           <a href="#" @click.prevent="noop">More ▾</a>
         </nav>
       </div>
