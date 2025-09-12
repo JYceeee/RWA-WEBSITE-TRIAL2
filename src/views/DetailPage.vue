@@ -36,7 +36,17 @@
 <script>
 export default { 
   name: 'DetailPage',
-  props: { product: { type: Object, default: null } }
+  props: { product: { type: Object, default: null } },
+  computed: {
+    model(){
+      if (this.product) return this.product
+      try {
+        const cache = sessionStorage.getItem('lastProduct')
+        if (cache) return JSON.parse(cache)
+      } catch(e) {}
+      return null
+    }
+  }
 }
 </script>
 

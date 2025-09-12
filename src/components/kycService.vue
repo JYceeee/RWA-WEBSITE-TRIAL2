@@ -9,37 +9,20 @@
 
     <!-- 进度 -->
     <ol class="steps">
-      <li :class="{active: step===1, done: step>1}">1. Personal info</li>
-      <li :class="{active: step===2, done: step>2}">2. Document</li>
-      <li :class="{active: step===3, done: step>3}">3. Liveness</li>
-      <li :class="{active: step===4, done: step>4}">4. Complete</li>
+      <li :class="{active: step===1, done: step>1}">1. Upload ID & auto-read</li>
+      <!-- <li :class="{active: step===2, done: step>2}">2. Document</li> -->
+      <li :class="{active: step===3, done: step>3}">2. Liveness</li>
+      <li :class="{active: step===4, done: step>4}">3. Complete</li>
     </ol>
 
-    <!-- Step 1：个人信息 -->
+    <!-- Step 1：上传证件并自动识别（OCR 占位） -->
     <div v-if="step===1" class="modal">
       <div class="card">
-        <h2>Provide personal information</h2>
+        <h2>Upload your ID and auto-read info</h2>
         <form @submit.prevent="goDoc">
           <div class="grid">
-            <label>First name* <input v-model.trim="form.firstName" required /></label>
-            <label>Last name*  <input v-model.trim="form.lastName" required /></label>
-            <label>Email*      <input type="email" v-model.trim="form.email" required /></label>
-            <label>Phone*      <input v-model.trim="form.phone" required /></label>
-          </div>
-          <div class="actions">
-            <button type="button" class="btn light" @click="goProfile">Cancel</button>
-            <button type="submit" class="btn orange">Continue</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Step 2：证件选择/上传 -->
-    <div v-if="step===2" class="modal">
-      <div class="card">
-        <h2>Select ID type & issuing country</h2>
-        <form @submit.prevent="goLiveness">
-          <div class="grid">
+            <label>Upload front image* <input type="file" accept="image/*" @change="onFile($event,'front')" required /></label>
+            <label>Upload back image <input type="file" accept="image/*" @change="onFile($event,'back')" /></label>
             <label>Issuing country*
               <select v-model="form.country" required>
                 <option value="" disabled>Select…</option>
@@ -48,7 +31,6 @@
                 <option value="AR">Argentina</option>
               </select>
             </label>
-
             <label>ID type*
               <select v-model="form.docType" required>
                 <option value="" disabled>Select…</option>
@@ -58,19 +40,28 @@
                 <option value="residence">Residence permit</option>
               </select>
             </label>
+          </div>
 
-            <label v-if="form.docType!=='passport'">ID number* <input v-model.trim="form.docNumber" required /></label>
-            <label>Upload front image* <input type="file" accept="image/*" @change="onFile($event,'front')" required /></label>
-            <label v-if="needsBack">Upload back image* <input type="file" accept="image/*" @change="onFile($event,'back')" required /></label>
+          <div class="actions" style="justify-content: flex-start; gap: 10px;">
+            <button type="button" class="btn light" @click="extractFromId" :disabled="!form.fileFront">Auto-read from ID</button>
+            <small class="hint">将使用 OCR/解析服务读取 first name, last name, DOB 等信息。</small>
+          </div>
+
+          <div class="grid" style="margin-top:12px;">
+            <label>First name* <input v-model.trim="form.firstName" required readonly /></label>
+            <label>Last name*  <input v-model.trim="form.lastName" required readonly /></label>
+            <label>Date of birth*  <input v-model.trim="form.dob" required readonly /></label>
+            <label>ID number  <input v-model.trim="form.docNumber" readonly /></label>
           </div>
 
           <div class="actions">
-            <button type="button" class="btn light" @click="prev">Back</button>
-            <button type="submit" class="btn orange">Continue</button>
+            <button type="button" class="btn light" @click="goProfile">Cancel</button>
+            <button type="submit" class="btn orange" :disabled="!readyExtract">Continue</button>
           </div>
         </form>
       </div>
     </div>
+
 
     <!-- Step 3：活体检测（占位，接第三方时替换） -->
     <div v-if="step===3" class="modal">
@@ -78,6 +69,12 @@
         <h2>Liveness detection</h2>
         <p>Center your face in the frame and follow the instruction.</p>
         <div class="face-ring"></div>
+
+        <div class="camera-block">
+          <video v-if="cameraEnabled" ref="videoEl" autoplay playsinline class="cam-preview"></video>
+          <button v-else class="btn orange" @click="enableCamera">Enable Camera</button>
+          <p v-if="camError" class="cam-error">{{ camError }}</p>
+        </div>
         <small class="hint">接入 Sumsub/Persona/Onfido 时，把此区域替换为他们的组件，并在成功回调里调用 <code>complete()</code>。</small>
         <div class="actions">
           <button type="button" class="btn light" @click="prev">Back</button>
@@ -109,23 +106,26 @@ export default {
     return {
       step: 1,
       form: {
-        firstName:'', lastName:'', email:'', phone:'',
+        firstName:'', lastName:'', dob:'', email:'', phone:'',
         country:'', docType:'', docNumber:'',
         fileFront:null, fileBack:null,
-      }
+      },
+      cameraEnabled:false,
+      camError:'',
     }
   },
   computed:{
     // 驾照/ID卡一般需要反面
     needsBack(){ return this.form.docType==='driver' || this.form.docType==='idcard' }
+    ,readyExtract(){ return !!(this.form.firstName && this.form.lastName && this.form.dob) }
   },
   methods:{
     goProfile(){ this.$router.push('/profile') },
     prev(){ this.step = Math.max(1, this.step - 1) },
 
     goDoc(){
-      // 生产中你可能在这里先把 Step1 提交给后端，创建 KYC session
-      this.step = 2
+      // Step1 完成后直接进入活体（原 Step2 已移除）
+      this.step = 3
     },
     onFile(e, pos){
       const f = e.target.files?.[0]
@@ -133,16 +133,34 @@ export default {
       if (pos==='front') this.form.fileFront = f
       else this.form.fileBack = f
     },
-    goLiveness(){
-      if (!this.form.country || !this.form.docType) return
-      if (!this.form.fileFront || (this.needsBack && !this.form.fileBack)) return
-      // 生产中这里应上传文件并换取第三方SDK的 token
-      this.step = 3
+    async extractFromId(){
+      // 占位：实际应上传至后端/第三方 OCR，解析并回填
+      // 这里做一个本地 demo：根据文件名简单模拟解析
+      try{
+        const name = (this.form.fileFront?.name || '').toLowerCase()
+        if (name.includes('john')) this.form.firstName = 'John'
+        if (name.includes('doe')) this.form.lastName = 'Doe'
+        if (name.match(/1990|90/)) this.form.dob = '1990-01-01'
+        if (!this.form.firstName) this.form.firstName = 'GivenName'
+        if (!this.form.lastName) this.form.lastName = 'FamilyName'
+        if (!this.form.dob) this.form.dob = '1990-01-01'
+      }catch{}
     },
+    // goLiveness 删除：直接由 goDoc 切换到 Step3
     complete(){
       // 第三方成功回调时应写入最终状态；此处做 demo：直接标记为 VERIFIED
       setKycStatus(KYC_STATUS.VERIFIED)
       this.step = 4
+    },
+    async enableCamera(){
+      this.camError = ''
+      try{
+        const stream = await navigator.mediaDevices.getUserMedia({ video:true })
+        this.cameraEnabled = true
+        this.$nextTick(()=>{ if(this.$refs.videoEl) this.$refs.videoEl.srcObject = stream })
+      }catch(e){
+        this.camError = '无法访问摄像头，请检查浏览器权限设置。'
+      }
     }
   }
 }

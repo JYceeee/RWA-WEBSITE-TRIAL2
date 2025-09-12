@@ -2,7 +2,9 @@
 <template>
   <div id="app">
     <AppHeader @search="handleSearch" />
-    <router-view />
+    <main class="page-wrap">
+      <router-view />
+    </main>
     <AppFooter />
   </div>
 </template>

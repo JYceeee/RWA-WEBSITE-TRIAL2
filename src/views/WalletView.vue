@@ -8,17 +8,18 @@
           <div class="mm-account-title">Account</div>
           <div class="mm-account-line">
             <span class="mm-addr" :title="fullAddress">{{ fullAddress }}</span>
-            <button class="mm-link mm-copy" @click="copyAddress">Copy</button>
+            <button v-if="connected" class="mm-btn mm-outline mm-copy" @click="onCopy">Copy</button>
           </div>
+          <div v-if="connected" class="mm-status" style="margin-top:6px;">
+            <span class="mm-dot"></span>
+            <span class="mm-status-text">Connected</span>
+          </div>
+          <button v-else class="mm-btn mm-outline" style="margin-top:6px;" @click="connect">Connect MetaMask</button>
         </div>
       </div>
-
-      <div v-if="connected" class="mm-status">
-        <span class="mm-dot"></span>
-        <span class="mm-status-text">Connected</span>
+      <div v-if="connected">
         <button class="mm-btn mm-outline" @click="disconnect">Disconnect</button>
       </div>
-      <button v-else class="mm-btn mm-outline" @click="connect">Connect MetaMask</button>
     </header>
 
     <!-- 资产标题区 -->
@@ -32,26 +33,37 @@
 
     <!-- 操作按钮：一行五个 -->
     <section v-if="connected" class="mm-actions">
-      <button class="mm-action">
+      <button class="mm-action" @click="$router.push('/buy-sell')">
         <span class="mm-action-icon">⇄</span>
         <span class="mm-action-text">Buy &amp; Sell</span>
       </button>
-      <button class="mm-action">
+      <button class="mm-action" @click="$router.push('/swap')">
         <span class="mm-action-icon">⟲</span>
         <span class="mm-action-text">Swap</span>
       </button>
-      <button class="mm-action">
+      <button class="mm-action" @click="$router.push('/bridge')">
         <span class="mm-action-icon">⛓</span>
         <span class="mm-action-text">Bridge</span>
       </button>
-      <!-- <button class="mm-action">
+      <button class="mm-action" @click="$router.push('/send')">
         <span class="mm-action-icon">↑</span>
         <span class="mm-action-text">Send</span>
       </button>
-      <button class="mm-action">
+      <button class="mm-action" @click="$router.push('/receive')">
         <span class="mm-action-icon">↓</span>
         <span class="mm-action-text">Receive</span>
-      </button> -->
+      </button>
+    </section>
+
+    <!-- 自定义代币输入 -->
+    <section v-if="connected" class="mm-custom">
+      <form class="mm-custom-form" @submit.prevent="addToken">
+        <span class="mm-net-left">Insert your contract address here:</span>
+        <input v-model="customAddress" class="mm-input" placeholder="Paste ERC20 contract address" />
+        <input v-model="customLabel" class="mm-input" placeholder="Label (optional)" />
+        <button class="mm-btn mm-outline" type="submit" :disabled="!customAddress">Add Token</button>
+        <button class="mm-btn mm-outline" type="button" @click="refreshTokens">Refresh</button>
+      </form>
     </section>
 
     <!-- 信息条：网络 / 原生余额 -->
@@ -89,37 +101,47 @@
 
     <!-- 网络栏 -->
     <div v-if="connected" class="mm-networkbar">
-      <div class="mm-net-left">Ethereum Mainnet</div>
-      <div class="mm-net-right">
-        <span class="mm-icon">≡</span>
-        <span class="mm-icon">⋮</span>
+      <div class="mm-net-left">
+        <!-- <img 
+        src="/icons/Ethereum-Mainnet-icon1.png" 
+        alt="Ethereum Mainnet" 
+        class="mm-net-icon"
+        /> -->
+        Ethereum Mainnet</div>
+      <div class="mm-net-right" style="position:relative;">
+        <button class="mm-btn mm-outline" @click="toggleSortMenu" style="height:28px;padding:2px 10px;">Sort</button>
+        <div v-if="sortOpen" class="mm-sort-menu">
+          <button class="mm-sort-item" :class="{active: sortOrder==='desc'}" @click="setSort('desc')">按余额 降序</button>
+          <button class="mm-sort-item" :class="{active: sortOrder==='asc'}" @click="setSort('asc')">按余额 升序</button>
+        </div>
       </div>
     </div>
 
     <!-- Tokens 列表 -->
     <section v-if="connected && activeTab==='tokens'" class="mm-tokenlist">
       <!-- ETH 行 -->
-      <div class="mm-token">
+      <!-- <div class="mm-token">
         <div class="mm-token-left">
           <div class="mm-token-icon mm-eth"></div>
           <div>
             <div class="mm-token-title">
               Ethereum <span class="mm-dim">• Stake</span>
             </div>
-            <div class="mm-rise">+2.48%</div>
-          </div>
+            <div class="mm-rise">+2.48%</div> 这里需要抓取实际价格变化 -->
+          <!-- </div>
         </div>
         <div class="mm-token-right">
           <div class="mm-token-amount">A${{ nativeToAudDisplay || 0 }}</div>
           <div class="mm-token-sub">{{ nativeBalanceDisplay }} {{ nativeSymbol }}</div>
         </div>
-      </div>
+      </div> --> 
 
       <!-- 其余代币 -->
       <div
-        v-for="t in tokens"
+        v-for="t in sortedTokens"
         :key="t.address"
         class="mm-token"
+        @click="$router.push({ name: 'tokenDetail', params: { address: t.address } })"
       >
         <div class="mm-token-left">
           <div class="mm-token-icon">{{ (t.symbol || 'T').slice(0,1) }}</div>
@@ -135,12 +157,12 @@
       </div>
 
       <div class="mm-token-footer">
-        <button class="mm-link" @click="refreshTokens" :disabled="loadingTokens">
+        <button class="mm-btn mm-outline" @click="refreshTokens" :disabled="loadingTokens">
           {{ loadingTokens ? 'Refreshing…' : 'Refresh' }}
         </button>
-        <div class="mm-tip">
+        <!-- <div class="mm-tip">
           Tip: 在 <code>TOKENS_BY_CHAIN</code> 配置 <b>PWL-P / PWL-I</b> 的合约地址即可显示余额。
-        </div>
+        </div> -->
       </div>
     </section>
 
@@ -148,6 +170,9 @@
     <p v-if="warning" class="mm-warn">{{ warning }}</p>
     <p v-if="error" class="mm-error">{{ error }}</p>
   </div>
+  <transition name="fade">
+    <div v-if="copied" class="mm-toast">Copied</div>
+  </transition>
 </template>
 
 <script setup>
@@ -160,7 +185,8 @@ const {
   chainId, networkLabel, nativeSymbol,
   nativeBalanceDisplay, nativeToAudDisplay, bigAudDisplay,
   tokens, warning, error, loadingTokens,
-  activeTab, connect, disconnect, refreshTokens, copyAddress
+  activeTab, connect, disconnect, refreshTokens, copyAddress,
+  addCustomToken
 } = useWallet()
 
 
@@ -169,8 +195,6 @@ const TOKENS_BY_CHAIN = {
   1: [
     { address: '0xYOUR_PWLP_MAINNET', label: 'PWL-P' }, // ← 填主网 PWL-P 地址
     { address: '0xYOUR_PWLI_MAINNET', label: 'PWL-I' }, // ← 填主网 PWL-I 地址
-    // { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', label: 'USDC' },
-    // { address: '0x6B175474E89094C44Da98b954EedeAC495271d0F', label: 'DAI' },
   ],
   11155111: [
     { address: '0xYOUR_PWLP_SEPOLIA', label: 'PWL-P' },
@@ -189,6 +213,15 @@ let provider = null
 let signer = null
 let blockListenerAttached = false
 let blockHandler = null
+
+// toast: 复制成功提示
+const copied = ref(false)
+function onCopy(){
+  try { copyAddress() } finally {
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 3000)
+  }
+}
 
 async function refreshAll() {
   if (!connected.value) return
@@ -270,6 +303,36 @@ onMounted(async () => {
   }
 })
 onBeforeUnmount(() => { detachEventListeners() })
+
+// 自定义代币输入
+const customAddress = ref('')
+const customLabel = ref('')
+function addToken(){
+  const ok = addCustomToken(customAddress.value.trim(), customLabel.value.trim())
+  if (ok) {
+    customAddress.value = ''
+    customLabel.value = ''
+    refreshTokens()
+  }
+}
+
+// 排序（余额 asc/desc）
+const sortOpen = ref(false)
+const sortOrder = ref('desc')
+function toggleSortMenu(){ sortOpen.value = !sortOpen.value }
+function setSort(order){ sortOrder.value = order; sortOpen.value = false }
+function parseBalance(val){
+  if (val == null) return 0
+  if (typeof val === 'number') return val
+  const num = parseFloat(String(val).replace(/,/g, ''))
+  return isNaN(num) ? 0 : num
+}
+const sortedTokens = computed(() => {
+  const list = Array.from(tokens)
+  const desc = (a,b) => parseBalance(b.displayBalance) - parseBalance(a.displayBalance)
+  const asc  = (a,b) => parseBalance(a.displayBalance) - parseBalance(b.displayBalance)
+  return list.sort(sortOrder.value === 'desc' ? desc : asc)
+})
 </script>
 
 <style scoped>
@@ -307,7 +370,7 @@ onBeforeUnmount(() => { detachEventListeners() })
 /* 按钮 */
 .mm-btn{border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;}
 .mm-btn:hover{opacity:.9;}
-.mm-outline{}
+.mm-outline{border-color:var(--border)}
 
 /* 英雄区 */
 .mm-hero{margin-top:8px;}
@@ -338,6 +401,12 @@ onBeforeUnmount(() => { detachEventListeners() })
 .mm-net-left{font-weight:600;}
 .mm-icon{color:#475569}
 
+/* Sort menu */
+.mm-sort-menu{position:absolute;right:0;top:36px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:6px;z-index:20;min-width:150px}
+.mm-sort-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid transparent;border-radius:8px;padding:6px 10px;cursor:pointer;color:#334155}
+.mm-sort-item:hover{background:#f8fafc}
+.mm-sort-item.active{border-color:#cbd5e1;background:#f1f5f9}
+
 /* Token 列表 */
 .mm-tokenlist{margin-top:8px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff;}
 .mm-token{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);}
@@ -357,6 +426,15 @@ onBeforeUnmount(() => { detachEventListeners() })
 /* 提示 */
 .mm-warn{color:#b45309;font-size:13px;margin-top:8px;}
 .mm-error{color:#dc2626;font-size:13px;margin-top:8px;}
+
+/* 复制成功 Toast */
+.mm-toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(15,23,42,.92);color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,.25);z-index:50;font-size:14px}
+
+/* 自定义代币输入样式 */
+.mm-custom{margin-top:12px}
+.mm-custom-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mm-note{color:var(--muted);font-size:13px}
+.mm-input{height:36px;border:1px solid var(--border);border-radius:10px;padding:0 10px;outline:none}
 
 @media (max-width: 900px){
   .mm-actions{flex-wrap:wrap;}

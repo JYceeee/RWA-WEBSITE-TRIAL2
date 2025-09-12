@@ -30,6 +30,15 @@ a { color: inherit; text-decoration: none }
   margin: 0 auto; 
   padding: 0 5px }
 
+/* 全局页面左右留白包裹 */
+.page-wrap{
+  padding-left: 16px;
+  padding-right: 16px;
+}
+@media(min-width: 768px){
+  .page-wrap{ padding-left: 16px; padding-right: 16px }
+}
+
 /* Header */
 .header {
   position: sticky; 
@@ -234,8 +243,8 @@ a { color: inherit; text-decoration: none }
 }
 .store-btn:hover{ border-color: var(--ring); }
 .store-btn span{ line-height:1 }
-.store-btn.ios{ }
-.store-btn.and{ }
+.store-btn.ios{ border-color: var(--ring) }
+.store-btn.and{ border-color: var(--ring) }
 
 .wallet-qr{ margin-top:12px; width:120px; height:auto; border:1px solid var(--border); border-radius:10px; }
 
@@ -407,13 +416,21 @@ a { color: inherit; text-decoration: none }
   margin-left: 6px;
 }
 
+/* 通用淡入过渡 for toast */
+.fade-enter-active, .fade-leave-active { transition: opacity .2s ease }
+.fade-enter-from, .fade-leave-to { opacity: 0 }
+
 /* Property Loans grid */
 .loan-grid {
   display: grid;
   gap: 24px;
   margin-top: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(4, 1fr); /* 桌面端固定四列 */
+  grid-auto-rows: 1fr; /* 等高行 */
 }
+@media (max-width: 1100px){ .loan-grid{ grid-template-columns: repeat(3, 1fr) } }
+@media (max-width: 800px){ .loan-grid{ grid-template-columns: repeat(2, 1fr) } }
+@media (max-width: 520px){ .loan-grid{ grid-template-columns: 1fr } }
 
 .loan-card {
   background: #fff;
@@ -424,10 +441,12 @@ a { color: inherit; text-decoration: none }
   display: flex;
   flex-direction: column;
   gap: 10px;
+  height: 100%; /* 卡片充满网格行高度 */
 }
 
 .loan-img {
   width: 100%;
+  height: 160px; /* 固定预览高度，确保卡片一致 */
   border-radius: 12px;
   object-fit: cover;
 }

@@ -155,7 +155,9 @@ async function refreshTokens() {
   loadingTokens.value = true
   tokens.splice(0)
   try {
-    const list = TOKENS_BY_CHAIN[chainId.value] || []
+    const builtIn = TOKENS_BY_CHAIN[chainId.value] || []
+    const custom = getCustomTokens(chainId.value)
+    const list = [...builtIn, ...custom]
     for (const item of list) {
       if (!ethers.isAddress(item.address)) continue
       const c = new ethers.Contract(item.address, ERC20_ABI, provider)
@@ -178,6 +180,35 @@ async function refreshTokens() {
   finally { loadingTokens.value = false }
 }
 function copyAddress() { if (address.value) navigator.clipboard.writeText(address.value) }
+
+// ===== Custom tokens (persisted per chain in sessionStorage) =====
+function customKey(cid){ return `customTokens:${cid || ''}` }
+function getCustomTokens(cid){
+  try {
+    const raw = sessionStorage.getItem(customKey(cid))
+    const arr = raw ? JSON.parse(raw) : []
+    return Array.isArray(arr) ? arr.filter(x => x && x.address) : []
+  } catch { return [] }
+}
+function setCustomTokens(cid, list){
+  try { sessionStorage.setItem(customKey(cid), JSON.stringify(list || [])) } catch {}
+}
+function addCustomToken(addr, label){
+  try {
+    if (!ethers.isAddress(addr)) { warning.value = 'Invalid token address.'; return false }
+    const list = getCustomTokens(chainId.value)
+    if (list.find(x => x.address.toLowerCase() === addr.toLowerCase())) return true
+    list.push({ address: addr, label: label || 'Token', addedAt: Date.now(), source: 'ImportFromUs' })
+    setCustomTokens(chainId.value, list)
+    return true
+  } catch { return false }
+}
+function removeCustomToken(addr){
+  try {
+    const list = getCustomTokens(chainId.value).filter(x => x.address.toLowerCase() !== (addr || '').toLowerCase())
+    setCustomTokens(chainId.value, list)
+  } catch {}
+}
 
 // ===== One-time auto-init when app loads =====
 function initIfNeeded() {
@@ -207,5 +238,6 @@ export function useWallet() {
     tokens, warning, error, loadingTokens, activeTab,
     // actions
     connect, disconnect, refreshTokens, copyAddress,
+    addCustomToken, removeCustomToken,
   }
 }
